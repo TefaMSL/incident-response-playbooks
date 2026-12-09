@@ -1,0 +1,28 @@
+title: Suspicious Encoded PowerShell Execution
+id: 7d4b3f92-2a1c-4e11-9c2a-11b8d3f20a01
+status: experimental
+description: Detects PowerShell invocations using encoded command arguments often abused by attackers.
+author: TefaMSL
+date: 2026-12-09
+tags:
+  - attack.execution
+  - attack.t1059.001
+  - attack.defense_evasion
+  - attack.t1027
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  selection_cli:
+    CommandLine|contains:
+      - ' -enc '
+      - ' -EncodedCommand '
+      - ' -ec '
+  condition: selection_img and selection_cli
+falsepositives:
+  - Legitimate administrative scripts using base64 arguments
+level: high
