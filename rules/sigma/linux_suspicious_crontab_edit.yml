@@ -1,0 +1,27 @@
+title: Suspicious Linux Crontab Persistence Modification
+id: 4a81f2c9-9b44-4d02-a7c3-6e21f8b90d44
+status: experimental
+description: Detects modifications to Linux cron jobs via crontab or direct writes to /etc/cron* often used for persistence.
+author: TefaMSL
+date: 2026-12-14
+tags:
+  - attack.persistence
+  - attack.t1053.003
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_crontab:
+    Image|endswith: '/crontab'
+    CommandLine|contains:
+      - ' -e'
+      - ' -l'
+  selection_direct:
+    CommandLine|contains:
+      - '/etc/crontab'
+      - '/etc/cron.d/'
+      - '/var/spool/cron/'
+  condition: selection_crontab or selection_direct
+falsepositives:
+  - Legitimate system maintenance or Ansible/Chef configuration runs
+level: medium
