@@ -1,0 +1,31 @@
+title: Suspicious Windows Port Proxy or SSH Tunneling (Lateral Movement)
+id: 6c3a1f74-8e22-4c90-b41d-7f9a3e210c88
+status: experimental
+description: Detects netsh portproxy rules or plink/ssh reverse tunnels commonly used to pivot RDP/SMB across segmented networks.
+author: TefaMSL
+date: 2026-12-15
+tags:
+  - attack.command_and_control
+  - attack.t1572
+  - attack.lateral_movement
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_netsh:
+    Image|endswith: '\netsh.exe'
+    CommandLine|contains|all:
+      - 'interface'
+      - 'portproxy'
+      - 'add'
+  selection_tunnel:
+    Image|endswith:
+      - '\plink.exe'
+      - '\ssh.exe'
+    CommandLine|contains:
+      - ' -R '
+      - ' -D '
+  condition: selection_netsh or selection_tunnel
+falsepositives:
+  - Authorized network engineering maintenance tunnels
+level: high
